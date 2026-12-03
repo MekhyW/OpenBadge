@@ -5,7 +5,6 @@ export interface LocalProfile {
   shareUrl: string;
   avatarName: string;
   animationSources: Record<string, string>;
-  /** Original file names of uploaded videos, keyed by their `local:` source. */
   mediaNames: Record<string, string>;
   motionEnabled: boolean;
   dayNightEnabled: boolean;

@@ -98,10 +98,6 @@ async function render(scene: Scene, width: number): Promise<string | null> {
 
 let queue: Promise<unknown> = Promise.resolve();
 
-/**
- * A still image of the scene as the badge shows it (background, layers and
- * starting animation). Thumbnails are rendered one at a time and cached.
- */
 export function sceneThumbnail(scene: Scene, width = 360): Promise<string | null> {
   const character = scene.animations.find((animation) => animation.id === scene.defaultAnimation);
   const key = JSON.stringify([width, scene.background?.source, character?.source, scene.additionalLayers]);

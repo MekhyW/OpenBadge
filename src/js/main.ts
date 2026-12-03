@@ -7,6 +7,7 @@ import { createDebugPanel } from './debug-panel';
 import { loadProfile } from './profile-store';
 import { applyProfileAnimations, mountBadgeUi } from './badge-ui';
 import { setupAutoHideControls } from './auto-hide-controls';
+import { setupPwa } from './pwa';
 
 function randomInRange(min: number, max: number): number {
   return min + Math.random() * (max - min);
@@ -20,11 +21,6 @@ function getSceneDuration(scene: Scene): SceneDuration | null {
   return duration;
 }
 
-/**
- * Fade the background via a one-shot CSS transition: the compositor animates
- * opacity with no per-frame JS work, which keeps the main thread free during
- * scene transitions — exactly when the portal videos need it most.
- */
 async function fadeBackgroundTo(engine: AnimationEngine, target: number, durationMs: number): Promise<void> {
   const clampedTarget = Math.max(0, Math.min(1, target));
   const bgVideo = document.getElementById('bg-video') as HTMLElement;
@@ -47,14 +43,10 @@ async function fadeBackgroundTo(engine: AnimationEngine, target: number, duratio
     const onEnd = (e: TransitionEvent): void => {
       if (e.propertyName === 'opacity') finish();
     };
-
     bgVideo.addEventListener('transitionend', onEnd);
-    // Fallback in case transitionend never fires
     timer = window.setTimeout(finish, durationMs + 250);
-
     bgVideo.style.opacity = String(startOpacity);
     bgVideo.style.transition = `opacity ${durationMs}ms linear`;
-    // Flush styles so the transition starts from the current opacity
     void bgVideo.offsetWidth;
     engine.setBackgroundOpacity(clampedTarget);
   });
@@ -192,11 +184,6 @@ function releaseTransitionVideo(source: string, video: HTMLVideoElement): void {
   transitionVideosInUse.delete(video);
 }
 
-/**
- * Wake a pooled portal video shortly before a scheduled scene transition so
- * its decoder is hot when the transition actually starts — the exit portal
- * plays over the live scene, so a cold start there drops frames.
- */
 async function warmPooledTransitionVideo(source: string): Promise<void> {
   const bucket = transitionVideoPool.get(source) ?? [];
   const video = bucket.find((v) => !transitionVideosInUse.has(v));
@@ -553,4 +540,5 @@ async function init(): Promise<void> {
   void prefetchAllSceneAssets(config);
 }
 
+setupPwa();
 init().catch(console.error);
