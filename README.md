@@ -44,12 +44,21 @@ Android only installs an update over an existing app if both are signed with the
 
 | Secret | Value |
 | --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | `base64 -w0 release.jks` |
+| `ANDROID_KEYSTORE_BASE64` | base64 of the keystore (see below) |
 | `ANDROID_KEYSTORE_PASSWORD` | keystore password |
 | `ANDROID_KEY_ALIAS` | key alias |
 | `ANDROID_KEY_PASSWORD` | key password |
 
-Create a key once with `keytool -genkeypair -v -keystore release.jks -alias openbadge -keyalg RSA -keysize 2048 -validity 10000` and keep it somewhere safe. If you lose it, users must uninstall before they can install new versions.
+To get the base64 value onto your clipboard:
+
+On Windows:
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path android/release.jks))) | Set-Clipboard
+```
+
+On macOS/Linux: `base64 -w0 android/release.jks` (macOS: `base64 -i android/release.jks`).
+
+Create a key once with `keytool -genkeypair -v -keystore android/release.jks -alias openbadge -keyalg RSA -keysize 2048 -validity 10000` and keep it somewhere safe. If you lose it, users must uninstall before they can install new versions.
 
 For local release builds, create `android/keystore.properties` (gitignored):
 

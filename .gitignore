@@ -22,3 +22,7 @@ gradle-app.setting
 node_modules/
 dist/
 release/
+
+# Signing keys
+*.jks
+*.keystore
